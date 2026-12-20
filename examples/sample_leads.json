@@ -1,0 +1,40 @@
+{
+  "records": [
+    {
+      "entity_id": "demo_creator_01",
+      "display_name": "Jordan Builder (Synthetic Demo)",
+      "platform": "facebook_group",
+      "role_fit": 0.95,
+      "days_since_active": 2,
+      "reactions": 185,
+      "comments_received": 64,
+      "self_thread_replies": 22,
+      "has_external_link_in_post": false,
+      "sample_text": "Is your AI agent stack generating revenue or an expensive hobby? Our 8 bots need one shared org brain memory so context stops getting scattered."
+    },
+    {
+      "entity_id": "demo_creator_02",
+      "display_name": "Casey Tutorialist (Synthetic Demo)",
+      "platform": "youtube",
+      "role_fit": 0.85,
+      "days_since_active": 5,
+      "reactions": 90,
+      "comments_received": 42,
+      "self_thread_replies": 4,
+      "has_external_link_in_post": true,
+      "sample_text": "Full setup guide to automate client ops with AI agents. Comment GUIDE or DM me for the workflow checklist."
+    },
+    {
+      "entity_id": "demo_passive_03",
+      "display_name": "Pat Lurker (Synthetic Demo)",
+      "platform": "forum",
+      "role_fit": 0.3,
+      "days_since_active": 75,
+      "reactions": 1,
+      "comments_received": 0,
+      "self_thread_replies": 0,
+      "has_external_link_in_post": true,
+      "sample_text": "Just checking out what is new this quarter."
+    }
+  ]
+}

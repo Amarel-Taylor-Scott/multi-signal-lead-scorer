@@ -1,0 +1,51 @@
+{
+  "schema_id": "teleion.oss.multi_signal_lead_scorer_grid.v1",
+  "weights": {
+    "icp_fit": 0.3,
+    "pain_intent": 0.3,
+    "engagement_authority": 0.25,
+    "recency": 0.15
+  },
+  "tier_thresholds": {
+    "P0": 75.0,
+    "P1": 55.0,
+    "P2": 35.0
+  },
+  "pain_keywords": [
+    "scattered",
+    "memory",
+    "context",
+    "manual",
+    "cleanup",
+    "cost",
+    "scale",
+    "automate",
+    "org brain",
+    "second brain"
+  ],
+  "tactic_keywords": {
+    "question_hook": [
+      "?",
+      "how do you",
+      "anyone else",
+      "curious"
+    ],
+    "contrarian_or_pain_hook": [
+      "expensive hobby",
+      "stop ",
+      "boring",
+      "mistake",
+      "broken"
+    ],
+    "comment_keyword_trigger": [
+      "comment ",
+      "reply with",
+      "drop a "
+    ],
+    "dm_cta_funnel": [
+      "dm me",
+      "shoot me a dm",
+      "book a call"
+    ]
+  }
+}
