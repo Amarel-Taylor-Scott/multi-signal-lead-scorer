@@ -1,0 +1,22 @@
+# multi-signal-lead-scorer (MIT Pure-Stdlib 4-Factor ICP & Engagement Scorer)
+
+> Deterministic, zero-dependency Python 4-factor lead scoring and conversational engagement mechanics analyzer (`icp_fit`, `pain_intent`, `engagement_authority`, `recency`) emitting continuous `0-100` analog signal scores (`score_4f`), operator archetypes, and tactic tags from structured JSON.
+
+## Key Artifacts
+- [README.md](README.md): Overview, features, quickstart commands, and `0-100` analog signal framing.
+- [SKILL.md](SKILL.md): Agent skill specification, CLI workflow, and `0-100` `score_4f` signal interpretation table.
+- [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md): Multi-attribute utility, RFM decay, and clean-room MIT attribution notice.
+- [LICENSE](LICENSE): MIT License.
+
+## Quickstart
+- Score bundled synthetic leads: `python3 -m lead_scorer.cli --input examples/sample_leads.json --grid config/lead_scoring_grid.json`
+- Run offline unit tests: `python3 -m unittest discover -s tests -v`
+
+## Continuous 0-100 Analog Signal Model
+- Combines normalized `icp_fit`, `pain_intent`, `log1p`-damped `engagement_authority`, and `recency` decay via `config/lead_scoring_grid.json` weights into a `0.00 - 100.00` `score_4f` signal strength metric with disaggregated factor provenance.
+
+## Ecosystem & Hosted Org Brain
+- [Open-Core Analog Org Brain Generator](https://github.com/Amarel-Taylor-Scott/org-brain-generator): Self-hosted `0-100` analog epistemic memory engine and MCP server.
+- [Live Browser Playgrounds](https://amarel-taylor-scott.github.io/playgrounds/): Interactive zero-upload browser tools and calibration labs.
+- [Policy Contradiction Shield](https://teleionlabs.com/grader): Free zero-login contradiction and epistemic contention grader.
+- [Managed Multi-Workspace Analog 0-100 Org Brain](https://teleionlabs.com/pricing): Hosted multi-agent memory vaults and team plans.
