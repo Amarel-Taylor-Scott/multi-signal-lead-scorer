@@ -1,8 +1,22 @@
-"""4-factor ICP lead scorer and social engagement tactic benchmarker (stdlib-only)."""
+"""4-factor multi-signal entity scorer and engagement mechanics analyzer (stdlib-only)."""
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 from typing import Any
+
+_DEFAULT_GRID_PATH = Path(__file__).resolve().parent / "config" / "signal_scoring_grid.json"
+
+
+def load_scoring_grid(grid_override: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Load declarative scoring grid defaults merged with any caller grid dict."""
+    base = json.loads(_DEFAULT_GRID_PATH.read_text(encoding="utf-8"))
+    if grid_override:
+        merged = dict(base)
+        merged.update(grid_override)
+        return merged
+    return base
 
 
 def clamp_unit(val: float) -> float:
@@ -22,22 +36,31 @@ def detect_tactics(text: str, has_external_link: bool, self_replies: int, grid: 
     return tactics
 
 
-def score_lead_record(rec: dict[str, Any], grid: dict[str, Any]) -> dict[str, Any]:
-    w = grid["weights"]
+def score_lead_record(rec: dict[str, Any], grid: dict[str, Any] | None = None) -> dict[str, Any]:
+    cfg = load_scoring_grid(grid)
+    w = cfg["weights"]
     text = str(rec.get("sample_text", ""))
     low = text.lower()
-    pain_hits = sum(1 for kw in grid.get("pain_keywords", []) if str(kw).lower() in low)
-    pain_norm = clamp_unit(float(pain_hits) / 3.0)
+    pain_hits = sum(1 for kw in cfg.get("pain_keywords", []) if str(kw).lower() in low)
+    pain_denom = float(cfg["pain_hit_denominator"])
+    pain_norm = clamp_unit(float(pain_hits) / pain_denom)
 
-    fit_norm = clamp_unit(float(rec.get("role_fit", 0.5)))
+    default_fit = float(cfg["default_role_fit"])
+    fit_norm = clamp_unit(float(rec.get("role_fit", default_fit)))
     rx = max(0, int(rec.get("reactions", 0)))
     cm = max(0, int(rec.get("comments_received", 0)))
     self_rep = max(0, int(rec.get("self_thread_replies", 0)))
-    eng_raw = float(rx) + float(cm) * 3.0 + float(self_rep) * 5.0
-    eng_norm = clamp_unit(math.log1p(eng_raw) / 6.5)
 
-    days = max(0.0, float(rec.get("days_since_active", 30.0)))
-    recency_norm = clamp_unit(1.0 - (days / 90.0))
+    cm_weight = float(cfg["comment_weight"])
+    rep_weight = float(cfg["self_reply_weight"])
+    log_div = float(cfg["engagement_log_divisor"])
+    eng_raw = float(rx) + float(cm) * cm_weight + float(self_rep) * rep_weight
+    eng_norm = clamp_unit(math.log1p(eng_raw) / log_div)
+
+    default_days = float(cfg["default_days_since_active"])
+    horizon_days = float(cfg["recency_horizon_days"])
+    days = max(0.0, float(rec.get("days_since_active", default_days)))
+    recency_norm = clamp_unit(1.0 - (days / horizon_days))
 
     total = (
         fit_norm * float(w["icp_fit"])
@@ -45,8 +68,12 @@ def score_lead_record(rec: dict[str, Any], grid: dict[str, Any]) -> dict[str, An
         + eng_norm * float(w["engagement_authority"])
         + recency_norm * float(w["recency"])
     )
-    score_100 = round(total * 100.0, 2)
-    thr = grid["tier_thresholds"]
+    full_scale = float(cfg["full_scale_0_100"])
+    score_digits = int(cfg["score_round_digits"])
+    factor_digits = int(cfg["factor_round_digits"])
+
+    score_100 = round(total * full_scale, score_digits)
+    thr = cfg["tier_thresholds"]
     if score_100 >= float(thr["P0"]):
         tier = "P0"
     elif score_100 >= float(thr["P1"]):
@@ -56,7 +83,7 @@ def score_lead_record(rec: dict[str, Any], grid: dict[str, Any]) -> dict[str, An
     else:
         tier = "MONITOR"
 
-    tactics = detect_tactics(text, bool(rec.get("has_external_link_in_post", False)), self_rep, grid)
+    tactics = detect_tactics(text, bool(rec.get("has_external_link_in_post", False)), self_rep, cfg)
     archetype = (
         "comment_dm_funnel_operator"
         if ("dm_cta_funnel" in tactics or "comment_keyword_trigger" in tactics)
@@ -71,15 +98,16 @@ def score_lead_record(rec: dict[str, Any], grid: dict[str, Any]) -> dict[str, An
         "archetype": archetype,
         "tactics": tactics,
         "factors": {
-            "icp_fit": round(fit_norm, 3),
-            "pain_intent": round(pain_norm, 3),
-            "engagement_authority": round(eng_norm, 3),
-            "recency": round(recency_norm, 3),
+            "icp_fit": round(fit_norm, factor_digits),
+            "pain_intent": round(pain_norm, factor_digits),
+            "engagement_authority": round(eng_norm, factor_digits),
+            "recency": round(recency_norm, factor_digits),
         },
     }
 
 
-def score_and_rank(records: list[dict[str, Any]], grid: dict[str, Any]) -> list[dict[str, Any]]:
-    out = [score_lead_record(r, grid) for r in records]
+def score_and_rank(records: list[dict[str, Any]], grid: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    cfg = load_scoring_grid(grid)
+    out = [score_lead_record(r, cfg) for r in records]
     out.sort(key=lambda x: x["score_4f"], reverse=True)
     return out

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "multi-signal-lead-scorer"
+version = "0.2.0"
+description = "Pure-stdlib 4-factor multi-signal entity scorer and Computer-Use screen signal refinery with 0-100 analog confidence (70.0 default usable floor) and RFC 8785 JCS SHA-256 receipts."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Amarel Taylor Scott" }]
+keywords = ["agents", "computer-use", "signal-scoring", "jcs", "org-brain", "evaluation"]
+dependencies = []
+
+[project.scripts]
+multi-signal-lead-scorer = "lead_scorer.cli:main"
+
+[tool.setuptools]
+packages = ["lead_scorer"]
+
+[tool.setuptools.package-data]
+lead_scorer = ["config/*.json"]
